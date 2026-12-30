@@ -1,0 +1,238 @@
+EM55000 EMULATOR - ARDUINO MEGA 2560 PINOUT
+===========================================
+(sketch: em55_mega/em55_mega.ino)   All logic is 5 V.
+
+1) ARDUINO MEGA PINS BY FUNCTION
+--------------------------------
+EPROM data bus (inputs)       D0..D7   -> Mega pins 22,23,24,25,26,27,28,29   (PORTA, D0=22 ... D7=29)
+EPROM address A0..A7          A0..A7   -> Mega pins 37,36,35,34,33,32,31,30   (PORTC, A0=37 ... A7=30)
+EPROM address A8..A15         A8..A15  -> Mega pins 49,48,47,46,45,44,43,42   (PORTL, A8=49 ... A15=42)
+EPROM address A16..A19        A16..A19 -> Mega pins 62,63,64,65               (silkscreen A8,A9,A10,A11)
+EPROM /CE (pin E)                      -> Mega pin 38   (driven LOW; or wire the EPROM pin to GND)
+EPROM /OE (pin G)                      -> Mega pin 39   (driven LOW; or wire the EPROM pin to GND)
+EPROM VCC                              -> Mega 5V       (+ 100 nF capacitor VCC-GND next to the socket)
+EPROM VSS                              -> Mega GND
+
+P2.0  (wake/button, active HIGH)       -> Mega pin 66   (silkscreen A12)  + 10k pull-down to GND
+P2.1                                   -> Mega pin 67   (A13)             + 10k pull-down to GND
+P2.2  (partial mode)                   -> Mega pin 68   (A14)             + 10k pull-down to GND
+P2.3                                   -> Mega pin 69   (A15)             + 10k pull-down to GND
+   (these four pins can wake the Mega from sleep)
+
+P1.0  (key row / wake, BootyShakers)  -> Mega pin 53   + 10k pull-down to GND
+P1.1                                   -> Mega pin 52   + 10k pull-down to GND
+P1.2                                   -> Mega pin 51   + 10k pull-down to GND
+P1.3                                   -> Mega pin 10   + 10k pull-down to GND
+   (Port 1 wakes the Mega on ANY edge. Not needed for Peppermint Twist. BootyShakers runs KEYB, which disables P2 wake:
+    it only wakes from P1, and it drives P2.0..P2.3 (pins 66..69) as outputs = key scan lines.
+    Key matrix: a button between a P2 pin (scan line) and a P1 pin (row). Do NOT connect a 5 V button to a P2 pin
+    when a ROM using KEYB is installed: P2 pins are then driven outputs.)
+
+P3.0  PEPPERMINT relay                 -> Mega pin 6    + 10k pull-down at the driver input
+P3.1  HIPS relay                       -> Mega pin 7    + 10k pull-down at the driver input
+P3.2  HAT UP                           -> Mega pin 8    + 10k pull-down at the driver input
+P3.3  HAT DOWN                         -> Mega pin 9    + 10k pull-down at the driver input
+   (pins are high-impedance until the program sets them as outputs, like the real chip)
+
+EPROM TYPE SELECT (active HIGH, 10k pull-down on each; nothing selected = 27C4001)
+   27C512   -> Mega pin 40
+   27C4001  -> Mega pin 41
+   27C801   -> Mega pin 50
+   (uncomment/define MODE_ACTIVE_LOW in the sketch to use jumpers to GND instead)
+
+AUDIO OUT (PWM 62.5 kHz, 0-5 V)        -> Mega pin 11
+   pin 11 -> 1k -> node -> 100 nF to GND (low-pass) -> 10 uF series capacitor -> your amplifier input
+   Never connect this directly to the original EM55 audio path or any 3.3 V part.
+
+USB / DEBUG: optional serial 115200 if DEBUG_STATS is defined in the sketch.
+
+2) EPROM PIN -> MEGA PIN, PACKAGE BY PACKAGE (generated from the sketch's port mapping)
+--------------------------------------------------------------------------------------
+Mega pin numbers are the digital numbers printed on the Mega 2560 board; [PAx] etc. is the AVR port bit.
+Only ONE EPROM is installed at a time. Re-check the EPROM pin numbers against your own datasheet before powering.
+
+2a) 27C512  (28-pin DIP, 64 KB)
+-------------------------------
+EPROM pin Signal    -> MEGA 2560
+1         A15       pin 42  [PL7]
+2         A12       pin 45  [PL4]
+3         A7        pin 30  [PC7]
+4         A6        pin 31  [PC6]
+5         A5        pin 32  [PC5]
+6         A4        pin 33  [PC4]
+7         A3        pin 34  [PC3]
+8         A2        pin 35  [PC2]
+9         A1        pin 36  [PC1]
+10        A0        pin 37  [PC0]
+11        Q0        pin 22  [PA0]
+12        Q1        pin 23  [PA1]
+13        Q2        pin 24  [PA2]
+14        VSS       GND
+15        Q3        pin 25  [PA3]
+16        Q4        pin 26  [PA4]
+17        Q5        pin 27  [PA5]
+18        Q6        pin 28  [PA6]
+19        Q7        pin 29  [PA7]
+20        E         pin 38
+21        A10       pin 47  [PL2]
+22        G         pin 39
+23        A11       pin 46  [PL3]
+24        A9        pin 48  [PL1]
+25        A8        pin 49  [PL0]
+26        A13       pin 44  [PL5]
+27        A14       pin 43  [PL6]
+28        VCC       5V
+Mega pin 62..65 (A16..A19) and 40/41/50 are not used with this chip. Do NOT put it in a 32-pin socket (VCC would hit A17). Select jumper: Mega pin 40 = HIGH.
+
+
+2b) 27C4001  (32-pin DIP, 512 KB)
+---------------------------------
+EPROM pin Signal    -> MEGA 2560
+1         VPP       5V (tie to VCC)
+2         A16       pin 62 (silk A8)  [PK0]
+3         A15       pin 42  [PL7]
+4         A12       pin 45  [PL4]
+5         A7        pin 30  [PC7]
+6         A6        pin 31  [PC6]
+7         A5        pin 32  [PC5]
+8         A4        pin 33  [PC4]
+9         A3        pin 34  [PC3]
+10        A2        pin 35  [PC2]
+11        A1        pin 36  [PC1]
+12        A0        pin 37  [PC0]
+13        Q0        pin 22  [PA0]
+14        Q1        pin 23  [PA1]
+15        Q2        pin 24  [PA2]
+16        VSS       GND
+17        Q3        pin 25  [PA3]
+18        Q4        pin 26  [PA4]
+19        Q5        pin 27  [PA5]
+20        Q6        pin 28  [PA6]
+21        Q7        pin 29  [PA7]
+22        E         pin 38
+23        A10       pin 47  [PL2]
+24        G         pin 39
+25        A11       pin 46  [PL3]
+26        A9        pin 48  [PL1]
+27        A8        pin 49  [PL0]
+28        A13       pin 44  [PL5]
+29        A14       pin 43  [PL6]
+30        A17       pin 63 (silk A9)  [PK1]
+31        A18       pin 64 (silk A10)  [PK2]
+32        VCC       5V
+Select jumper: Mega pin 41 = HIGH (or leave all three low). Mega pin 65 (A19) unused.
+
+
+2c) 27C801  (32-pin DIP, 1 MB)
+------------------------------
+EPROM pin Signal    -> MEGA 2560
+1         A19       pin 65 (silk A11)  [PK3]
+2         A16       pin 62 (silk A8)  [PK0]
+3         A15       pin 42  [PL7]
+4         A12       pin 45  [PL4]
+5         A7        pin 30  [PC7]
+6         A6        pin 31  [PC6]
+7         A5        pin 32  [PC5]
+8         A4        pin 33  [PC4]
+9         A3        pin 34  [PC3]
+10        A2        pin 35  [PC2]
+11        A1        pin 36  [PC1]
+12        A0        pin 37  [PC0]
+13        Q0        pin 22  [PA0]
+14        Q1        pin 23  [PA1]
+15        Q2        pin 24  [PA2]
+16        VSS       GND
+17        Q3        pin 25  [PA3]
+18        Q4        pin 26  [PA4]
+19        Q5        pin 27  [PA5]
+20        Q6        pin 28  [PA6]
+21        Q7        pin 29  [PA7]
+22        E         pin 38
+23        A10       pin 47  [PL2]
+24        G         pin 39
+25        A11       pin 46  [PL3]
+26        A9        pin 48  [PL1]
+27        A8        pin 49  [PL0]
+28        A13       pin 44  [PL5]
+29        A14       pin 43  [PL6]
+30        A17       pin 63 (silk A9)  [PK1]
+31        A18       pin 64 (silk A10)  [PK2]
+32        VCC       5V
+Select jumper: Mega pin 50 = HIGH.
+UNCONFIRMED: pin 1 = A19 and pin 24 = G/VPP come from memory of the M27C801 datasheet, not from a readable copy. Verify before use.
+Shared 32-pin socket for 27C4001 + 27C801: socket pin 1 goes through a 3-way jumper to 5V (27C4001) or Mega pin 65 (27C801).
+
+
+2d) SAME LIST SORTED BY MEGA PIN
+--------------------------------
+Mega  Port  Signal      27C512 pin  27C4001 pin  27C801 pin
+22    PA0   D0          11          13           13
+23    PA1   D1          12          14           14
+24    PA2   D2          13          15           15
+25    PA3   D3          15          17           17
+26    PA4   D4          16          18           18
+27    PA5   D5          17          19           19
+28    PA6   D6          18          20           20
+29    PA7   D7          19          21           21
+30    PC7   A7          3           5            5
+31    PC6   A6          4           6            6
+32    PC5   A5          5           7            7
+33    PC4   A4          6           8            8
+34    PC3   A3          7           9            9
+35    PC2   A2          8           10           10
+36    PC1   A1          9           11           11
+37    PC0   A0          10          12           12
+38    PD7   /CE         20          22           22
+39    PG2   /OE         22          24           24
+42    PL7   A15         1           3            3
+43    PL6   A14         27          29           29
+44    PL5   A13         26          28           28
+45    PL4   A12         2           4            4
+46    PL3   A11         23          25           25
+47    PL2   A10         21          23           23
+48    PL1   A9          24          26           26
+49    PL0   A8          25          27           27
+62    PK0   A16         -           2            2
+63    PK1   A17         -           30           30
+64    PK2   A18         -           31           31
+65    PK3   A19         -           -            1
+
+Other Mega pins (not on the EPROM):
+  66-69 (silk A12..A15) P2.0..P2.3 inputs, 10k pull-down each      6,7,8,9  P3.0..P3.3 outputs
+  40 / 41 / 50  EPROM-type select (HIGH = that type)               11       audio PWM out (via filter + series cap)
+  5V -> EPROM VCC (+100 nF)    GND -> EPROM VSS
+
+3) SLEEP / WAKE
+---------------
+The Mega goes to sleep whenever the program executes END (also after the first poweron: at power-up).
+Any change on P2.0..P2.3 (pins 66..69) wakes it; it then jumps to init: like the chip.
+Keep the button pressed longer than about 2 ms.
+The Mega board still draws tens of mA asleep (USB chip, regulator, LED).
+
+4) SUPPLY
+---------
+Power the Mega and the EPROM from the same 5 V. Keep the EPROM wires short; add the 100 nF decoupling capacitor.
+
+NOTE (updated): P1 pins 53,52,51,10 now use the Mega INTERNAL pull-ups by default (idle = 1, like the real board; keys are active LOW).
+Wire the button from the P1 pin to GND, or to a P2 pin (66..69). Do NOT use 10k pull-downs and 5 V for Port 1 any more.
+
+CORRECTION: P1 pins 53,52,51,10 are back to EXTERNAL 10k PULL-DOWNS to GND by default (idle = 0). The button goes from 5 V to the P1 pin.
+(The pull-up variant made BootyShakers play its sound loop by itself.)  Set P1_PULLUP 1 in the sketch only if you want to try it.
+
+PORT 4 (BootyShakers uses it): P4.0 = Mega A0 (pin 54), P4.1 = A1 (55), P4.2 = A2 (56), P4.3 = A3 (57). Outputs, same convention as P3.
+
+
+==== ADDED: number of EPROMs and P5 ====
+EPROM count (read at power-up; 10k pull-downs; works in EM55, SONiX and eSH mode)
+    none          1 EPROM       /CE1 = pin 38  (may be tied to GND)
+    pin 60 high   2 EPROMs      /CE1 = pin 38, /CE2 = pin 2        (SONiX SN67090/120/168: .BN1 = chip 1, .BN2 = chip 2)
+    pin 61 high   4 EPROMs      /CE1 = 38, /CE2 = 2, /CE3 = 3, /CE4 = 5
+    A0..A19, D0..D7, /OE (pin 39), Vcc, GND shared by all chips.  Do not tie any /CE to GND when 2 or 4 chips are fitted.
+SONiX P5 (SN67090 class) = pins 14, 15, 16, 17 (output use).  P4 = 54..57 as before.
+Pins now used: 2, 3, 5 (/CE2..4), 14..17 (P5), 60, 61 (EPROM count).
+
+==== ADDED: 27C2001 (256 KB) ====
+Select: Mega pins 40 AND 41 both HIGH (pin 50 low).  Mega drives A0..A17; pin 64 (PK2) is held HIGH.
+27C2001 pin 1 (VPP) -> 5 V     pin 31 (/PGM) -> Mega pin 64 (held high) or 5 V     pin 30 (A17) -> Mega 63     pin 2 (A16) -> Mega 62
+all other pins as the 27C4001 list above.   UNCONFIRMED: from memory of the M27C2001 datasheet.
+4 chips: count pin 61 high, /CE1..4 = Mega 38, 2, 3, 5.  Chip k = .BN k of "split file.bin 2".

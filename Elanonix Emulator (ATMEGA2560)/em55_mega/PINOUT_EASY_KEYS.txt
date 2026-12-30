@@ -1,0 +1,36 @@
+EASY KEY WIRING FOR THE MEGA  (from the EM55000 IDE Guide, section 5.4.3, figures 5-4a..5-4e; EM55100..EM55700 type chips)
+==========================================================================================================================
+
+Chip pin     Mega pin   Direction                    Notes
+P1.0         53         input   (PB0)               external 10k to GND on each P1 pin (the chip has internal 1M/100k pull-downs)
+P1.1         52         input   (PB1)               a pressed key must pull the pin above ~2.5 V: source impedance < 20k
+P1.2         51         input   (PB2)
+P1.3         10         input   (PB4)
+P2.0..P2.3   66..69     I/O     (PK4..PK7 = A12..A15) key-scan COLUMNS (EASY-8 and up) or outputs
+P3.0..P3.3   6,7,8,9    output
+P4.0..P4.3   54..57     output  (A0..A3)             EM55450..EM55700 only
+
+KEYS (a key is a push button between a column line and one P1 line; the ROM's own scan code does the rest)
+  column 0 = VCC                  column 1 = P2.0        column 2 = P2.1        column 3 = P2.2        column 4 = P2.3
+  row    P1.0      TR1            TR5                    TR9                    TR13                   TR17
+  row    P1.1      TR2            TR6                    TR10                   TR14                   TR18
+  row    P1.2      TR3            TR7                    TR11                   TR15                   TR19
+  row    P1.3      TR4            TR8                    TR12                   TR16                   TR20
+
+  EASY-4  : TR1-4 from 5 V to P1.0-P1.3.  All of P2, P3 (and P4) are free outputs.
+  EASY-8  : adds column P2.0                     -> P2.1-P2.3 stay outputs
+  EASY-12 : adds columns P2.0, P2.1              -> P2.2, P2.3 stay outputs
+  EASY-16 : adds columns P2.0, P2.1, P2.2        -> only P2.3 stays an output
+  EASY-20 : adds columns P2.0 ... P2.3           -> no P2 output left
+  DIRECT-5..8 (keys straight to P1/P2 pins, no matrix) free fewer P2 pins: see guide section 5.1.1.2.
+  A key that is pressed pulls its row high only while its column line is driven high, so the scan code drives one P2 pin
+  high at a time and reads P1.  Use a diode-free matrix exactly as in the guide figures; the Mega's P2 pins are real push-pull
+  outputs while the program drives them (P2S bit = 0) and high-impedance when P2S bit = 1.
+
+WAKE-UP
+  Only P1 wakes the Mega from sleep (pin-change interrupt).  After the KEYB instruction the real chip ignores P2 for wake-up too,
+  so with a matrix the scan code leaves the column pins high before END (that is what the ROM does on its own).
+
+PRESS AGAIN
+  What a new press does while the show runs is decided by the ROM's own program (EASY default: stop; NO_STOP option: ignored).
+  The Mega just runs that program.  BootyShakers and Dancing Hamsters ignore a second press while their show is running.
